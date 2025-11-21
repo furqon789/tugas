@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pou-like: Peliharaan Mirip Pou</title>
+  <style>
+    :root{--bg:#f3f6ff;--card:#ffffff;--accent:#ff7b7b;--muted:#6b7280}
+    *{box-sizing:border-box;font-family:Inter,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+    body{margin:0;background:linear-gradient(180deg,var(--bg),#e8f1ff);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+    .wrap{width:980px;max-width:100%;display:grid;grid-template-columns:380px 1fr;gap:20px}
+    .card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 8px 20px rgba(20,30,60,0.07)}
+    .pet-area{display:flex;flex-direction:column;align-items:center;gap:12px}
+    .pou{width:260px;height:260px;border-radius:50%;background:linear-gradient(180deg,#fff 0%,#ffecec 100%);display:flex;align-items:center;justify-content:center;font-size:120px;box-shadow:inset 0 -6px 18px rgba(0,0,0,0.03);position:relative}
+    .accessory{position:absolute;pointer-events:none}
+    .meters{width:100%;display:grid;gap:8px;margin-top:6px}
+    .meter{display:flex;align-items:center;gap:10px}
+    .meter .bar{flex:1;height:12px;background:#f3f5ff;border-radius:999px;overflow:hidden}
+    .meter .fill{height:100%;background:var(--accent);width:70%;transition:width .3s}
+    .actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+    button{padding:8px 12px;border-radius:10px;border:0;background:var(--accent);color:white;cursor:pointer;font-weight:700}
+    button.secondary{background:#4b5563}
+    .right .overview{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .small{padding:10px}
+    .log{height:120px;overflow:auto;padding:8px;border-radius:8px;background:#fbfdff;border:1px solid #eef3ff;font-size:13px}
+    .shop{display:flex;gap:8px;flex-wrap:wrap}
+    .item{border-radius:10px;padding:8px;border:1px dashed #e6e9f8;width:120px;text-align:center}
+    .coin{font-weight:800;color:#b07b00}
+    .game-canvas{background:#f8fafc;border-radius:10px;height:260px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+    .food{position:absolute;font-size:28px}
+    .controls{display:flex;gap:8px;justify-content:center;margin-top:8px}
+    input[type=range]{width:100%}
+    @media(max-width:900px){.wrap{grid-template-columns:1fr} .pou{width:200px;height:200px;font-size:96px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="pet-area">
+        <div class="pou" id="pou">
+          <div id="pouEmoji">🐣</div>
+          <img src="" id="hatImg" class="accessory" style="top:10px;left:70px;width:80px;display:none">
+        </div>
+
+        <div style="text-align:center">
+          <div style="font-weight:800;font-size:18px" id="petName">PouKu</div>
+          <div style="color:var(--muted);font-size:13px">Mirip permainan Pou — rawat, custom, mainkan mini-games</div>
+        </div>
+
+        <div class="meters">
+          <div class="meter"><div class="hint">Kenyang</div><div class="bar"><div class="fill" id="hungerFill" style="width:80%"></div></div></div>
+          <div class="meter"><div class="hint">Bahagia</div><div class="bar"><div class="fill" id="happyFill" style="width:70%"></div></div></div>
+          <div class="meter"><div class="hint">Kesehatan</div><div class="bar"><div class="fill" id="healthFill" style="width:85%"></div></div></div>
+        </div>
+
+        <div class="actions">
+          <button id="feedBtn">🦴 Makan</button>
+          <button id="playBtn">🎮 Mini-Game</button>
+          <button id="cleanBtn" class="secondary">🛁 Bersihkan</button>
+          <button id="dressBtn">👒 Ganti Aksesoris</button>
+        </div>
+
+        <div class="controls">
+          <button id="shopBtn" class="secondary">🛍️ Toko</button>
+          <button id="saveBtn" class="secondary">💾 Simpan</button>
+          <button id="resetBtn" class="secondary">🔄 Reset</button>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="card right">
+      <div class="overview">
+        <div class="small card">
+          <div class="hint">Koin</div>
+          <div style="font-size:20px;font-weight:800;color:#b07b00" id="coins">0</div>
+        </div>
+        <div class="small card">
+          <div class="hint">Level</div>
+          <div style="font-size:20px;font-weight:800" id="level">1</div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px" class="card small">
+        <div class="hint">Mini-Game: Tangkap Makanan</div>
+        <div class="game-canvas" id="gameCanvas">
+          <div id="player" style="position:absolute;bottom:12px;font-size:44px">🕳️</div>
+        </div>
+        <div class="controls">
+          <button id="startGame">▶ Mulai</button>
+          <button id="stopGame" class="secondary">■ Berhenti</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px" class="card small">
+        <div class="hint">Toko & Kustom</div>
+        <div class="shop" id="shop"></div>
+      </div>
+
+      <div style="margin-top:12px" class="card small">
+        <div class="hint">Log Aktivitas</div>
+        <div class="log" id="log"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // State
+    const state = {
+      name: localStorage.getItem('pou_name') || 'PouKu',
+      hunger: Number(localStorage.getItem('pou_hunger')) || 80,
+      happy: Number(localStorage.getItem('pou_happy')) || 70,
+      health: Number(localStorage.getItem('pou_health')) || 85,
+      coins: Number(localStorage.getItem('pou_coins')) || 50,
+      level: Number(localStorage.getItem('pou_level')) || 1,
+      hat: localStorage.getItem('pou_hat') || '',
+    }
+
+    // DOM
+    const pouEl = document.getElementById('pou')
+    const pouEmoji = document.getElementById('pouEmoji')
+    const hatImg = document.getElementById('hatImg')
+    const nameEl = document.getElementById('petName')
+    const hungerFill = document.getElementById('hungerFill')
+    const happyFill = document.getElementById('happyFill')
+    const healthFill = document.getElementById('healthFill')
+    const coinsEl = document.getElementById('coins')
+    const levelEl = document.getElementById('level')
+    const logEl = document.getElementById('log')
+    const shopEl = document.getElementById('shop')
+
+    // Mini-game elements
+    const gameCanvas = document.getElementById('gameCanvas')
+    const player = document.getElementById('player')
+
+    // Init
+    function clamp(v){return Math.max(0,Math.min(100,Math.round(v))) }
+    function save(){
+      localStorage.setItem('pou_name', state.name)
+      localStorage.setItem('pou_hunger', state.hunger)
+      localStorage.setItem('pou_happy', state.happy)
+      localStorage.setItem('pou_health', state.health)
+      localStorage.setItem('pou_coins', state.coins)
+      localStorage.setItem('pou_level', state.level)
+      localStorage.setItem('pou_hat', state.hat)
+    }
+
+    function updateUI(){
+      nameEl.textContent = state.name
+      hungerFill.style.width = state.hunger+'%'
+      happyFill.style.width = state.happy+'%'
+      healthFill.style.width = state.health+'%'
+      coinsEl.textContent = state.coins
+      levelEl.textContent = state.level
+      if(state.hat){ hatImg.src = state.hat; hatImg.style.display='block' } else { hatImg.style.display='none' }
+      // emoji mood
+      if(state.hunger < 30) pouEmoji.textContent='😫'
+      else if(state.happy < 30) pouEmoji.textContent='😢'
+      else if(state.health < 40) pouEmoji.textContent='🤒'
+      else pouEmoji.textContent='🐣'
+      save()
+    }
+
+    function log(t){
+      const time = new Date().toLocaleTimeString()
+      logEl.innerHTML = `<div>[${time}] ${t}</div>` + logEl.innerHTML
+    }
+
+    // Actions
+    document.getElementById('feedBtn').addEventListener('click', ()=>{
+      if(state.coins < 5){ log('Butuh 5 koin untuk membeli makanan.'); return }
+      state.coins -= 5
+      state.hunger = clamp(state.hunger + 22)
+      state.happy = clamp(state.happy + 6)
+      log('Makan: +22 kenyang (–5 koin)')
+      updateUI()
+    })
+
+    document.getElementById('cleanBtn').addEventListener('click', ()=>{
+      state.health = clamp(state.health + 25)
+      state.happy = clamp(state.happy + 4)
+      log('Dibersihkan: kesehatan +25')
+      updateUI()
+    })
+
+    document.getElementById('dressBtn').addEventListener('click', ()=>{
+      // quick rename flow
+      const name = prompt('Ganti nama peliharaan:', state.name)
+      if(name){ state.name = name; log('Nama diubah: '+state.name); updateUI() }
+    })
+
+    document.getElementById('shopBtn').addEventListener('click', ()=>{
+      document.getElementById('shop').scrollIntoView({behavior:'smooth'})
+    })
+
+    document.getElementById('saveBtn').addEventListener('click', ()=>{ save(); log('Progress disimpan') })
+    document.getElementById('resetBtn').addEventListener('click', ()=>{ if(confirm('Reset permainan?')){ localStorage.clear(); location.reload() } })
+
+    // Shop setup
+    const shopItems = [
+      {id:'hat1',name:'Topi Merah',price:30,src:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><circle cx="100" cy="60" r="60" fill="%23ff6b6b"/></svg>'},
+      {id:'hat2',name:'Kacamata',price:40,src:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect x="40" y="60" width="40" height="20" fill="%23000000"/><rect x="120" y="60" width="40" height="20" fill="%23000000"/></svg>'},
+      {id:'bg1',name:'Background Biru',price:50,src:'',isBg:true}
+    ]
+
+    function renderShop(){
+      shopEl.innerHTML = ''
+      shopItems.forEach(it=>{
+        const div = document.createElement('div'); div.className='item'
+        div.innerHTML = `<div style="font-weight:700">${it.name}</div><div style="margin:8px 0">${it.price} <span class='coin'>⚪</span></div><button data-id='${it.id}'>Beli</button>`
+        shopEl.appendChild(div)
+        div.querySelector('button').addEventListener('click', ()=>buyItem(it))
+      })
+    }
+
+    function buyItem(it){
+      if(state.coins < it.price){ log('Koin tidak cukup untuk membeli '+it.name); return }
+      state.coins -= it.price
+      if(it.isBg){ document.body.style.background = 'linear-gradient(180deg,#cfe8ff,#e8f7ff)'; log('Membeli & mengaktifkan '+it.name) }
+      else { state.hat = it.src; log('Membeli & memakai '+it.name) }
+      updateUI()
+    }
+
+    // Mini-game: catch falling food
+    let gameInterval = null
+    let foods = []
+    let gameRunning = false
+    let score = 0
+    let spawnRate = 1200 // ms
+
+    function startGame(){
+      if(gameRunning) return
+      gameRunning = true
+      score = 0
+      foods = []
+      log('Mini-game dimulai! Tangkap makanan untuk dapat koin.')
+      gameInterval = setInterval(gameTick, 50)
+      spawnFoodLoop()
+    }
+
+    function stopGame(){
+      gameRunning = false
+      clearInterval(gameInterval)
+      gameInterval = null
+      clearTimeout(spawnTimeout)
+      // reward coins
+      const reward = Math.floor(score/2)
+      state.coins += reward
+      state.happy = clamp(state.happy + Math.min(20, Math.floor(score/3)))
+      log('Mini-game selesai. Skor: '+score+' -> dapat '+reward+' koin')
+      updateUI()
+    }
+
+    let spawnTimeout
+    function spawnFoodLoop(){
+      const x = Math.random()*(gameCanvas.clientWidth-40)
+      const el = document.createElement('div'); el.className='food'; el.style.left = x+'px'; el.style.top = '0px'; el.textContent = '🍎'
+      gameCanvas.appendChild(el)
+      foods.push({el, y:0, vy:1+Math.random()*2})
+      spawnTimeout = setTimeout(spawnFoodLoop, Math.max(400, spawnRate - state.level*20))
+    }
+
+    function gameTick(){
+      // move foods
+      for(let i=foods.length-1;i>=0;i--){
+        const f = foods[i]
+        f.y += f.vy
+        f.el.style.top = f.y+'px'
+        // collision with player (bottom area)
+        const px = gameCanvas.clientWidth/2 - 30
+        const py = gameCanvas.clientHeight - 60
+        // approximate check: if f.y > py - 20 and near center
+        const fx = parseFloat(f.el.style.left)
+        if(f.y >= py - 20 && fx > px && fx < px+60){
+          // caught
+          score += 1
+          gameCanvas.removeChild(f.el)
+          foods.splice(i,1)
+          continue
+        }
+        // if falls out
+        if(f.y > gameCanvas.clientHeight){
+          gameCanvas.removeChild(f.el)
+          foods.splice(i,1)
+        }
+      }
+      // update player position to follow mouse x if present
+      // show score in top-left
+      let scoreEl = document.getElementById('scoreBadge')
+      if(!scoreEl){ scoreEl = document.createElement('div'); scoreEl.id='scoreBadge'; scoreEl.style.position='absolute'; scoreEl.style.left='8px'; scoreEl.style.top='8px'; scoreEl.style.fontWeight='800'; gameCanvas.appendChild(scoreEl) }
+      scoreEl.textContent = 'Skor: '+score
+      // end condition: after 45 seconds
+    }
+
+    document.getElementById('startGame').addEventListener('click', startGame)
+    document.getElementById('stopGame').addEventListener('click', stopGame)
+
+    // move player with mouse
+    gameCanvas.addEventListener('mousemove', (e)=>{
+      const rect = gameCanvas.getBoundingClientRect()
+      const x = e.clientX - rect.left
+      player.style.left = (x-16) + 'px'
+    })
+
+    // auto decay and autosave
+    setInterval(()=>{
+      state.hunger = clamp(state.hunger - 1)
+      state.happy = clamp(state.happy - 0.5)
+      state.health = clamp(state.health - 0.2)
+      // if low, penalty
+      if(state.hunger < 20) state.health = clamp(state.health - 0.5)
+      // auto earn small coins when happy
+      if(Math.random()<0.05 && state.happy>70){ state.coins += 1 }
+      updateUI()
+    },5000)
+
+    // simple leveling: gain level when coins threshold
+    setInterval(()=>{
+      const need = state.level * 100
+      if(state.coins >= need){ state.level +=1; state.coins = Math.max(0, state.coins - need); log('Naik level! Sekarang level '+state.level); updateUI() }
+    },4000)
+
+    // initialize shop
+    renderShop()
+    updateUI()
+    log('Selamat datang! Peliharaan ala "Pou" siap dirawat 🎉')
+
+    // small tutorial popup
+    setTimeout(()=>{
+      log('Tips: Buka Toko untuk membeli topi. Main mini-game untuk mendapatkan koin.')
+    },800)
+
+  </script>
+</body>
+</html>

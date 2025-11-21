@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Website BrandKamu dengan performa cepat, SEO friendly, dan desain modern." />
+  <title>BrandKamu</title>
+
+  <!-- Styles -->
+  <style>
+    :root {
+      --primary: #0066ff;
+      --secondary: #f4f4f4;
+      --muted: #666;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      color: #333;
+    }
+
+    h2 {
+      color: var(--primary);
+      margin-bottom: 16px;
+    }
+
+    .section {
+      padding: 60px 20px;
+      background: var(--secondary);
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    .t {
+      margin-bottom: 20px;
+      padding: 16px;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .who {
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .avatar {
+      display: inline-block;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #ccc;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .input,
+    textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .cta {
+      display: inline-block;
+      padding: 10px 18px;
+      margin-top: 12px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+      transition: background 0.3s;
+    }
+
+    .cta:hover {
+      background: #004bcc;
+    }
+
+    footer {
+      background: #111;
+      color: #fff;
+      padding: 20px 0;
+      font-size: 14px;
+    }
+
+    footer a {
+      color: #ccc;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    footer .footer-links {
+      display: flex;
+      gap: 14px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- Testimoni -->
+    <section id="testimoni" class="section">
+      <div class="container">
+        <h2>Testimoni</h2>
+
+        <div class="t">
+          <p>“Performa kencang, SEO friendly. Trafik naik signifikan.”</p>
+          <div class="who">
+            <span class="avatar"></span>
+            Andi — Blogger
+          </div>
+        </div>
+
+        <div class="t">
+          <p>“UI modern, klien senang. Hemat waktu development.”</p>
+          <div class="who">
+            <span class="avatar"></span>
+            Maya — Freelancer
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kontak -->
+    <section id="kontak" class="section">
+      <div class="container">
+        <h2>Hubungi Kami</h2>
+        <p class="lead">Ada pertanyaan? Kirim pesan—kami balas secepatnya.</p>
+
+        <form id="contactForm" novalidate>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">
+            <input class="input" type="text" name="nama" placeholder="Nama" required />
+            <input class="input" type="email" name="email" placeholder="Email" required />
+          </div>
+
+          <input class="input" type="text" name="subjek" placeholder="Subjek" required />
+          <textarea class="input" name="pesan" rows="5" placeholder="Pesan" required></textarea>
+
+          <button class="cta" type="submit">Kirim Pesan</button>
+          <p id="formMsg" role="status" style="color:var(--muted); margin:6px 4px 0"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container" style="display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap">
+      <div>© <span id="y"></span> BrandKamu. All rights reserved.</div>
+      <div class="footer-links">
+        <a href="#">Kebijakan Privasi</a>
+        <a href="#">Ketentuan</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Script -->
+  <script>
+    // Tahun dinamis
+    document.getElementById("y").textContent = new Date().getFullYear();
+
+    // Validasi form sederhana
+    const form = document.getElementById("contactForm");
+    const msg = document.getElementById("formMsg");
+
+    form?.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const data = new FormData(form);
+      const payload = Object.fromEntries(data.entries());
+
+      // Cek input sederhana
+      if (!payload.nama || !payload.email || !payload.subjek || !payload.pesan) {
+        msg.textContent = "Harap lengkapi semua field.";
+        return;
+      }
+
+      // Simulasi kirim
+      msg.textContent = "Mengirim...";
+      setTimeout(() => {
+        msg.textContent = "Terima kasih! Pesan kamu sudah terkirim.";
+        form.reset();
+      }, 600);
+    });
+  </script>
+</body>
+</html>

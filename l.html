@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pou Clone - Game Web</title>
+  <style>
+    body{margin:0;background:#dff3ff;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:sans-serif}
+    #pet{width:220px;height:220px;background:#c49a6c;border-radius:50% 50% 45% 45%;position:relative;box-shadow:inset 0 -10px 0 rgba(0,0,0,0.1);display:flex;align-items:center;justify-content:center;transition:transform .3s}
+    #pet.angry{transform:rotate(5deg)}
+    .eye{width:40px;height:40px;background:#fff;border-radius:50%;position:absolute;top:70px;box-shadow:0 0 0 2px #000 inset}
+    .eye.left{left:60px}
+    .eye.right{right:60px}
+    .pupil{width:16px;height:16px;background:#000;border-radius:50%;position:absolute;top:12px;left:12px}
+    #mouth{width:60px;height:20px;border-radius:0 0 50% 50%;background:#000;position:absolute;bottom:50px;left:50%;transform:translateX(-50%)}
+    .panel{margin-top:10px;display:flex;gap:10px}
+    button{padding:10px 14px;border:none;border-radius:8px;background:#ff7b7b;color:#fff;cursor:pointer;font-weight:bold}
+    .bars{display:flex;flex-direction:column;gap:6px;margin-top:8px;width:220px}
+    .bar{background:#fff;border:1px solid #999;border-radius:6px;overflow:hidden;height:12px}
+    .fill{height:100%;background:#4caf50;width:70%;transition:width .3s}
+  </style>
+</head>
+<body>
+  <div id="pet">
+    <div class="eye left"><div class="pupil"></div></div>
+    <div class="eye right"><div class="pupil"></div></div>
+    <div id="mouth"></div>
+  </div>
+  <div class="bars">
+    <div class="bar"><div class="fill" id="hungerFill"></div></div>
+    <div class="bar"><div class="fill" id="happyFill"></div></div>
+    <div class="bar"><div class="fill" id="cleanFill"></div></div>
+  </div>
+  <div class="panel">
+    <button onclick="feed()">🍔 Makan</button>
+    <button onclick="play()">⚽ Main</button>
+    <button onclick="cleanPet()">🛁 Mandi</button>
+  </div>
+
+<script>
+let state = {hunger:70,happy:60,clean:80}
+
+function updateUI(){
+  document.getElementById('hungerFill').style.width=state.hunger+'%'
+  document.getElementById('happyFill').style.width=state.happy+'%'
+  document.getElementById('cleanFill').style.width=state.clean+'%'
+  const pet=document.getElementById('pet')
+  if(state.hunger<30||state.happy<30){pet.classList.add('angry')}else pet.classList.remove('angry')
+}
+
+function feed(){state.hunger=Math.min(100,state.hunger+20);state.clean-=5;updateUI()}
+function play(){state.happy=Math.min(100,state.happy+20);state.hunger-=10;updateUI()}
+function cleanPet(){state.clean=Math.min(100,state.clean+20);updateUI()}
+
+setInterval(()=>{state.hunger-=1;state.happy-=1;state.clean-=0.5;updateUI()},4000)
+
+updateUI()
+</script>
+</body>
+</html>

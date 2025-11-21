@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Landing page modern responsif—satu file HTML lengkap dengan CSS & JS." />
+  <title>ass holee — Landing Page</title>
+  <style>
+    :root{
+      --bg: #0b1220;
+      --bg-soft:#0f172a;
+      --card:#0e1a2f;
+      --txt:#e5e7eb;
+      --muted:#a1a1aa;
+      --accent:#7c3aed;
+      --accent-2:#22d3ee;
+      --ring: rgba(124,58,237,.35);
+      --radius: 16px;
+      --shadow: 0 10px 25px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--txt); background: radial-gradient(80vw 80vh at 80% -10%, rgba(34,211,238,.15), transparent 60%),
+                       radial-gradient(60vw 60vh at -10% 90%, rgba(124,58,237,.12), transparent 55%), var(--bg);
+      line-height:1.6;
+    }
+    a{color:inherit; text-decoration:none}
+    img{max-width:100%; display:block}
+    .container{max-width:1100px; margin:0 auto; padding:0 20px}
+
+    /* Header */
+    header{position:sticky; top:0; z-index:50; backdrop-filter: blur(10px); background:rgba(11,18,32,.6); border-bottom:1px solid rgba(255,255,255,.06)}
+    .nav{display:flex; align-items:center; justify-content:space-between; padding:14px 0}
+    .brand{display:flex; align-items:center; gap:10px; font-weight:700}
+    .logo{width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow:0 6px 20px var(--ring); display:grid; place-items:center}
+    .logo svg{width:20px; height:20px; color:white}
+    nav ul{display:flex; gap:22px; list-style:none; padding:0; margin:0}
+    nav a{color:var(--muted)}
+    nav a:hover{color:#fff}
+    .cta{display:inline-flex; align-items:center; gap:10px; background:linear-gradient(135deg, var(--accent), var(--accent-2)); color:#0b1220; padding:10px 16px; border-radius:999px; font-weight:700; box-shadow:0 10px 22px var(--ring); border:0}
+    .cta:hover{transform:translateY(-1px)}
+    .menu-btn{display:none; background:transparent; border:0; color:var(--txt)}
+
+    /* Mobile menu */
+    .mobile{display:none; padding:10px 0 18px; border-bottom:1px solid rgba(255,255,255,.08)}
+    .mobile ul{list-style:none; padding:0; margin:0; display:grid; gap:10px}
+
+    /* Hero */
+    .hero{padding:70px 0}
+    .hero-grid{display:grid; grid-template-columns:1.2fr 1fr; gap:36px; align-items:center}
+    .eyebrow{display:inline-flex; align-items:center; gap:10px; color:var(--muted); background:rgba(124,58,237,.12); border:1px solid rgba(124,58,237,.25); padding:6px 10px; border-radius:999px}
+    h1{font-size: clamp(32px, 4vw, 48px); line-height:1.15; margin:12px 0 10px}
+    .lead{color:#cbd5e1; font-size: clamp(16px, 2.2vw, 18px)}
+    .hero-card{background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); padding:20px; border-radius:var(--radius); box-shadow:var(--shadow)}
+    .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:22px}
+    .stat{background:var(--card); border:1px solid rgba(255,255,255,.06); padding:16px; border-radius:14px; text-align:center}
+    .stat b{font-size:22px}
+
+    /* Features */
+    .section{padding:60px 0}
+    .section h2{font-size: clamp(24px, 3.2vw, 34px); margin:0 0 16px}
+    .features{display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
+    .feat{background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius:var(--radius); padding:18px; box-shadow:var(--shadow)}
+    .feat h3{margin:8px 0 6px; font-size:18px}
+    .badge{display:inline-block; font-size:12px; padding:4px 10px; border-radius:999px; border:1px dashed rgba(255,255,255,.25); color:var(--muted)}
+
+    /* Showcase */
+    .showcase{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:10px}
+    .shot{aspect-ratio: 16/10;
+        background-image: url(logo-apps-epaper.png); border-radius:var(--radius); background:linear-gradient(135deg, rgba(124,58,237,.15), rgba(34,211,238,.12)); border:1px solid rgba(255,255,255,.1); position:relative; overflow:hidden}
+    .shot::after{content:"Preview"; position:absolute; bottom:10px; right:12px; font-size:12px; color:var(--muted)}
+
+    /* Pricing */
+    .pricing{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:16px}
+    .plan{background:var(--card); border:1px solid rgba(255,255,255,.08); padding:20px; border-radius:var(--radius); box-shadow:var(--shadow); position:relative}
+    .plan.popular{outline:2px solid var(--accent);}
+    .price{font-size:34px; font-weight:800}
+    .list{list-style:none; padding:0; margin:10px 0 16px; display:grid; gap:8px}
+    .list li{display:flex; align-items:flex-start; gap:8px}
+
+    /* Testimonials */
+    .testimonials{display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
+    .t{background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius:var(--radius); padding:18px}
+    .t .who{display:flex; align-items:center; gap:10px; margin-top:10px; color:var(--muted)}
+    .avatar{width:36px; height:36px; border-radius:999px; background:linear-gradient(135deg, var(--accent), var(--accent-2))}
+
+    /* Contact */
+    form{display:grid; gap:12px}
+    .input{background:#0b1325; border:1px solid rgba(255,255,255,.1); color:var(--txt); padding:12px 14px; border-radius:12px}
+    .input:focus{outline:2px solid var(--ring)}
+
+    /* Footer */
+    footer{padding:26px 0; border-top:1px solid rgba(255,255,255,.08); color:var(--muted)}
+
+    /* Responsive */
+    @media (max-width: 900px){
+      .hero-grid{grid-template-columns:1fr}
+      .features{grid-template-columns:1fr 1fr}
+      .pricing{grid-template-columns:1fr}
+      .testimonials{grid-template-columns:1fr}
+      .showcase{grid-template-columns:1fr}
+      nav ul{display:none}
+      .menu-btn{display:inline-flex}
+      .mobile{display:none}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand" aria-label="Beranda BrandKamu">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7z"/>
+          </svg>
+        </span>
+        <span>ass holes</span>
+      </a>
+      <nav aria-label="Menu utama">
+        <ul>
+          <li><a href="#fitur">Fitur</a></li>
+          <li><a href="#harga">Harga</a></li>
+          <li><a href="#testi">Testimoni</a></li>
+          <li><a href="#kontak">Kontak</a></li>
+        </ul>
+      </nav>
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu" aria-label="Buka menu">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <a class="cta" href="#kontak">Coba Gratis</a>
+    </div>
+    <div class="container mobile" id="mobileMenu" hidden>
+      <ul>
+        <li><a href="#fitur">Fitur</a></li>
+        <li><a href="#harga">Harga</a></li>
+        <li><a href="#testi">Testimoni</a></li>
+        <li><a href="#kontak">Kontak</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">🚀 Solusi cepat, hasil mantap</span>
+          <h1>Bangun website profesional <br/> dalam hitungan menit.</h1>
+          <p class="lead">Template elegan, responsif, dan mudah dikustom. Cocok buat UMKM, portofolio, atau startup yang ingin tampil maksimal.</p>
+          <div style="display:flex; gap:10px; margin-top:16px">
+            <a class="cta" href="#harga">Lihat Harga</a>
+            <a class="cta" style="background:transparent; color:#fff; box-shadow:none; border:1px solid rgba(255,255,255,.15)" href="#fitur">Pelajari</a>
+          </div>
+          <div class="stats" aria-label="Statistik ringkas">
+            <div class="stat"><b>1.2k+</b><br/>Pengguna puas</div>
+            <div class="stat"><b>99.9%</b><br/>Uptime hosting</div>
+            <div class="stat"><b>24/7</b><br/>Dukungan</div>
+          </div>
+        </div>
+        <div class="hero-card" aria-label="Kartu demo">
+          <div class="showcase">
+            <div class="shot" role="img" aria-label="Cuplikan halaman dashboard"></div>
+            <div class="shot" role="img" aria-label="Cuplikan halaman laporan"></div>
+          </div>
+          <p style="color:var(--muted); margin-top:10px">Contoh tampilan antarmuka yang bersih dan modern.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="fitur" class="section">
+      <div class="container">
+        <h2>Semua yang kamu butuhkan</h2>
+        <p class="lead">Fitur unggulan untuk bantu kamu rilis lebih cepat tanpa ribet.</p>
+        <div class="features" role="list">
+          <article class="feat" role="listitem">
+            <span class="badge">Kinerja</span>
+            <h3>Ringan & Super Cepat</h3>
+            <p>Tanpa dependensi berat—desain efisien, loading ngebut, SEO siap tempur.</p>
+          </article>
+          <article class="feat" role="listitem">
+            <span class="badge">Keamanan</span>
+            <h3>Terbentengi</h3>
+            <p>Praktik terbaik: header aman, validasi form, dan struktur semantik.</p>
+          </article>
+          <article class="feat" role="listitem">
+            <span class="badge">Kustom</span>
+            <h3>Mudah Diubah</h3>
+            <p>Ganti warna, teks, dan bagian hanya dari satu file. Cepat dan praktis.</p>
+          </article>
+        </div>
+
+        <div class="showcase">
+          <div class="shot" aria-label="Ilustrasi fitur 1"></div>
+          <div class="shot" aria-label="Ilustrasi fitur 2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="harga" class="section">
+      <div class="container">
+        <h2>Paket Harga Transparan</h2>
+        <p class="lead">Mulai dari gratis, upgrade kapan pun kamu siap.</p>
+        <div class="pricing">
+          <div class="plan">
+            <h3>Starter</h3>
+            <p class="price">Rp0<span style="font-size:14px; color:var(--muted)">/selamanya</span></p>
+            <ul class="list">
+              <li>✔ 1 proyek</li>
+              <li>✔ Subdomain</li>
+              <li>✔ Dukungan komunitas</li>
+            </ul>
+            <a class="cta" href="#kontak">Mulai</a>
+          </div>
+          <div class="plan popular">
+            <h3>Pro</h3>
+            <p class="price">Rp79rb<span style="font-size:14px; color:var(--muted)">/bulan</span></p>
+            <ul class="list">
+              <li>✔ 5 proyek</li>
+              <li>✔ Domain kustom</li>
+              <li>✔ Analitik dasar</li>
+            </ul>
+            <a class="cta" href="#kontak">Pilih Pro</a>
+          </div>
+          <div class="plan">
+            <h3>Bisnis</h3>
+            <p class="price">Rp199rb<span style="font-size:14px; color:var(--muted)">/bulan</span></p>
+            <ul class="list">
+              <li>✔ Proyek tak terbatas</li>
+              <li>✔ Integrasi API</li>
+              <li>✔ Dukungan prioritas</li>
+            </ul>
+            <a class="cta" href="#kontak">Hubungi Sales</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section id="testi" class="section">
+      <div class="container">
+        <h2>Mereka sudah coba, dan suka!</h2>
+        <div class="testimonials">
+          <div class="t">
+            <p>“Desainnya clean. Setup cuma 10 menit langsung live.”</p>
+            <div class="who"><span class="avatar"></span>Rina — UMKM Fashion</div>
+          </div>
+          <div class="t">
+            <p>“Performa kencang, SEO friendly. Trafik naik signifikan.”</p>
+            <div class="who"><span class="avatar"></span>Andi — Blogger</div>
+          </div>
+          <div class="t">
+            <p>“UI modern, klien senang. Hemat waktu development.”</p>
+            <div class="who"><span class="avatar"></span>Maya — Freelancer</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="kontak" class="section">
+      <div class="container">
+        <h2>Hubungi Kami</h2>
+        <p class="lead">Ada pertanyaan? Kirim pesan—kami balas secepatnya.</p>
+        <form id="contactForm" novalidate>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">
+            <input class="input" type="text" name="nama" placeholder="Nama" required />
+            <input class="input" type="email" name="email" placeholder="Email" required />
+          </div>
+          <input class="input" type="text" name="subjek" placeholder="Subjek" required />
+          <textarea class="input" name="pesan" rows="5" placeholder="Pesan" required></textarea>
+          <button class="cta" type="submit">Kirim Pesan</button>
+          <p id="formMsg" role="status" style="color:var(--muted); margin:6px 4px 0"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container" style="display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap">
+      <div>© <span id="y"></span> BrandKamu. All rights reserved.</div>
+      <div style="display:flex; gap:14px">
+        <a href="#">Kebijakan Privasi</a>
+        <a href="#">Ketentuan</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Tahun dinamis
+    document.getElementById('y').textContent = new Date().getFullYear();
+
+    // Menu mobile toggle
+    const btn = document.getElementById('menuBtn');
+    const menu = document.getElementById('mobileMenu');
+    btn?.addEventListener('click', () => {
+      const open = menu.hasAttribute('hidden') ? false : true;
+      menu.toggleAttribute('hidden');
+      btn.setAttribute('aria-expanded', String(!open));
+    });
+
+    // Validasi form sederhana (client-side)
+    const form = document.getElementById('contactForm');
+    const msg = document.getElementById('formMsg');
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const payload = Object.fromEntries(data.entries());
+      // Cek input sederhana
+      if(!payload.nama || !payload.email || !payload.subjek || !payload.pesan){
+        msg.textContent = 'Harap lengkapi semua field.';
+        return;
+      }
+      // Simulasi kirim (di sini kamu bisa ganti dengan fetch ke backend)
+      msg.textContent = 'Mengirim...';
+      setTimeout(() => {
+        msg.textContent = 'Terima kasih! Pesan kamu sudah terkirim.';
+        form.reset();
+      }, 600);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!-- index.html -->
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <title>Top-down Shooter - Demo</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js"></script>
+  <style>
+    body { margin:0; background:#111; color:#eee; font-family:Arial, sans-serif; }
+    #gameContainer { width: 100%; height: 100vh; display:flex; align-items:center; justify-content:center; }
+    canvas { image-rendering: pixelated; }
+  </style>
+</head>
+<body>
+  <div id="gameContainer"></div>
+
+<script>
+class MainScene extends Phaser.Scene {
+  constructor() {
+    super('MainScene');
+  }
+
+  preload() {
+    // nothing to load - we'll use graphics
+  }
+
+  create() {
+    // world bounds
+    this.worldWidth = 1600;
+    this.worldHeight = 1200;
+    this.cameras.main.setBounds(0, 0, this.worldWidth, this.worldHeight);
+    this.physics.world.setBounds(0, 0, this.worldWidth, this.worldHeight);
+
+    // simple background grid
+    const g = this.add.graphics();
+    g.fillStyle(0x0b2a2f, 1);
+    g.fillRect(0,0,this.worldWidth,this.worldHeight);
+    g.lineStyle(1, 0x173b3f, 0.15);
+    for (let x=0; x<=this.worldWidth; x+=64) g.lineBetween(x,0,x,this.worldHeight);
+    for (let y=0; y<=this.worldHeight; y+=64) g.lineBetween(0,y,this.worldWidth,y);
+
+    // player
+    this.player = this.physics.add.sprite(400, 300, null);
+    this.player.setSize(34,34);
+    this.playerSpeed = 260;
+    this.player.health = 100;
+    this.player.maxHealth = 100;
+
+    // draw player with graphics to texture
+    const pG = this.make.graphics({x:0,y:0, add:false});
+    pG.fillStyle(0x4dd0e1,1);
+    pG.fillCircle(16,16,16);
+    pG.fillStyle(0x023042,1);
+    pG.fillCircle(24,12,4); // eye
+    pG.generateTexture('playerTex',32,32);
+    this.player.setTexture('playerTex');
+
+    // camera follow
+    this.cameras.main.startFollow(this.player);
+    this.cameras.main.setZoom(1.0);
+
+    // bullets group (player bullets)
+    this.bullets = this.physics.add.group({ classType: Phaser.GameObjects.Image, runChildUpdate: true });
+    // create a timer for firing rate
+    this.lastFired = 0;
+    this.fireRate = 180; // ms
+
+    // enemy group
+    this.enemies = this.physics.add.group();
+    this.spawnEnemyTimer = this.time.addEvent({ delay: 2000, callback: this.spawnEnemy, callbackScope: this, loop: true });
+
+    // collisions
+    this.physics.add.overlap(this.bullets, this.enemies, this.onBulletHitEnemy, null, this);
+    this.physics.add.overlap(this.enemies, this.player, this.onEnemyHitPlayer, null, this);
+
+    // input
+    this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,LEFT,DOWN,RIGHT');
+    this.input.on('pointerdown', (pointer) => { this.shoot(pointer); });
+
+    // UI: health text
+    this.healthText = this.add.text(10,10, '', { font:'18px Arial', fill:'#fff' }).setScrollFactor(0);
+    this.updateHUD();
+
+    // simple crosshair
+    this.cross = this.add.circle(0,0,6,0xffffff).setDepth(10);
+    this.cross.setStrokeStyle(2, 0x000000);
+  }
+
+  update(time, delta) {
+    // movement
+    const move = new Phaser.Math.Vector2(0,0);
+    if (this.keys.W.isDown || this.keys.UP.isDown) move.y = -1;
+    if (this.keys.S.isDown || this.keys.DOWN.isDown) move.y = 1;
+    if (this.keys.A.isDown || this.keys.LEFT.isDown) move.x = -1;
+    if (this.keys.D.isDown || this.keys.RIGHT.isDown) move.x = 1;
+    move.normalize();
+    this.player.setVelocity(move.x * this.playerSpeed, move.y * this.playerSpeed);
+
+    // rotate player toward pointer
+    const pointer = this.input.activePointer;
+    const worldPoint = pointer.positionToCamera(this.cameras.main);
+    const angle = Phaser.Math.Angle.Between(this.player.x, this.player.y, worldPoint.x, worldPoint.y);
+    this.player.setRotation(angle);
+
+    // move crosshair
+    this.cross.x = worldPoint.x;
+    this.cross.y = worldPoint.y;
+
+    // auto-fire when holding mouse (optional)
+    if (pointer.isDown) {
+      if (time > this.lastFired + this.fireRate) {
+        this.shoot(pointer);
+        this.lastFired = time;
+      }
+    }
+
+    // enemy simple AI: chase player
+    this.enemies.children.iterate(enemy => {
+      if (!enemy || !enemy.active) return;
+      const dir = new Phaser.Math.Vector2(this.player.x - enemy.x, this.player.y - enemy.y);
+      dir.normalize();
+      enemy.setVelocity(dir.x * enemy.speed, dir.y * enemy.speed);
+      enemy.rotation = Phaser.Math.Angle.Between(enemy.x, enemy.y, this.player.x, this.player.y);
+    });
+
+    // check death
+    if (this.player.health <= 0) {
+      this.scene.restart();
+      // optional: add score, respawn, etc.
+    }
+  }
+
+  shoot(pointer) {
+    const now = this.time.now;
+    if (now < this.lastFired + this.fireRate) return;
+    this.lastFired = now;
+
+    const worldPoint = pointer.positionToCamera(this.cameras.main);
+    const angle = Phaser.Math.Angle.Between(this.player.x, this.player.y, worldPoint.x, worldPoint.y);
+
+    const bullet = this.physics.add.image(this.player.x + Math.cos(angle)*20, this.player.y + Math.sin(angle)*20, null);
+    bullet.setSize(8,8);
+    // draw texture for bullet once
+    if (!this.textures.exists('bulletTex')) {
+      const b = this.make.graphics({add:false});
+      b.fillStyle(0xfff176,1);
+      b.fillCircle(3,3,3);
+      b.generateTexture('bulletTex',6,6);
+    }
+    bullet.setTexture('bulletTex');
+    const speed = 700;
+    bullet.rotation = angle;
+    bullet.body.allowGravity = false;
+    bullet.setVelocity(Math.cos(angle)*speed, Math.sin(angle)*speed);
+
+    // give pool behavior: destroy after time or when out of bounds
+    bullet.lifespan = 1000;
+    bullet.spawnTime = this.time.now;
+    bullet.update = function(time) {
+      if (time - this.spawnTime > this.lifespan) this.destroy();
+      if (this.x < 0 || this.x > this.scene.worldWidth || this.y < 0 || this.y > this.scene.worldHeight) this.destroy();
+    }
+    bullet.scene = this;
+    this.bullets.add(bullet);
+  }
+
+  spawnEnemy() {
+    // spawn at random edge location
+    const edge = Phaser.Math.Between(0,3); // 0 top,1 right,2 bottom,3 left
+    let x,y;
+    if (edge===0) { x = Phaser.Math.Between(0,this.worldWidth); y = -20; }
+    if (edge===1) { x = this.worldWidth + 20; y = Phaser.Math.Between(0,this.worldHeight); }
+    if (edge===2) { x = Phaser.Math.Between(0,this.worldWidth); y = this.worldHeight + 20; }
+    if (edge===3) { x = -20; y = Phaser.Math.Between(0,this.worldHeight); }
+
+    const enemy = this.physics.add.sprite(x,y,null);
+    // draw enemy texture if not exist
+    if (!this.textures.exists('enemyTex')) {
+      const eg = this.make.graphics({add:false});
+      eg.fillStyle(0xff6f61,1);
+      eg.fillRoundedRect(0,0,28,28,6);
+      eg.fillStyle(0x4a0b07,1);
+      eg.fillCircle(21,7,3);
+      eg.generateTexture('enemyTex',28,28);
+    }
+    enemy.setTexture('enemyTex');
+    enemy.setSize(28,28);
+    enemy.speed = Phaser.Math.Between(40, 100);
+    enemy.health = Phaser.Math.Between(25, 60);
+    this.enemies.add(enemy);
+  }
+
+  onBulletHitEnemy(bullet, enemy) {
+    bullet.destroy();
+    enemy.health -= 40;
+    // hit effect
+    const s = this.add.circle(bullet.x, bullet.y, 6, 0xffee88).setDepth(9);
+    this.tweens.add({ targets: s, alpha:0, scale:1.6, duration:300, onComplete: ()=>s.destroy() });
+
+    if (enemy.health <= 0) {
+      // spawn small explosion and remove
+      const ex = this.add.circle(enemy.x, enemy.y, 18, 0xff7a59).setDepth(9);
+      this.tweens.add({ targets: ex, alpha:0, scale:2, duration:350, onComplete: ()=>ex.destroy() });
+      enemy.destroy();
+    }
+  }
+
+  onEnemyHitPlayer(enemy, player) {
+    // simple damage and knockback
+    const dx = player.x - enemy.x;
+    const dy = player.y - enemy.y;
+    const dir = new Phaser.Math.Vector2(dx,dy).normalize();
+    player.health -= 8;
+    player.setVelocity(dir.x * 300, dir.y * 300);
+    // brief tint
+    player.setTint(0xff4d4d);
+    this.time.delayedCall(120, ()=>player.clearTint());
+    this.updateHUD();
+  }
+
+  updateHUD() {
+    this.healthText.setText(`Nyawa: ${Math.max(0, Math.round(this.player.health))}/${this.player.maxHealth}`);
+  }
+}
+
+const config = {
+  type: Phaser.AUTO,
+  parent: 'gameContainer',
+  width: 800,
+  height: 600,
+  backgroundColor: '#000000',
+  physics: {
+    default: 'arcade',
+    arcade: { debug: false }
+  },
+  scene: [MainScene]
+};
+
+const game = new Phaser.Game(config);
+</script>
+
+</body>
+</html>

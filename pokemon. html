@@ -1,0 +1,153 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Pokémon Browser</title>
+
+<style>
+*{box-sizing:border-box;font-family:Arial, sans-serif}
+body{margin:0;background:#f5f7ff;color:#222}
+header{padding:16px;text-align:center;font-size:20px;font-weight:bold;background:white;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+
+main{padding:20px}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:12px;
+}
+.card{
+  background:white;padding:12px;
+  border-radius:10px;
+  text-align:center;
+  cursor:pointer;
+  box-shadow:0 4px 10px rgba(0,0,0,.07);
+  transition:.15s;
+}
+.card:hover{transform:translateY(-5px)}
+.card img{width:90px;height:90px;object-fit:contain}
+.sub{font-size:12px;color:#666;margin-top:4px}
+
+.pager{text-align:center;margin-top:20px}
+.pager button{
+  padding:8px 14px;margin:0 5px;border-radius:8px;border:none;background:#ffd33c;
+  cursor:pointer;font-weight:bold;
+}
+
+/* Modal */
+.modal{
+  position:fixed;inset:0;display:flex;justify-content:center;align-items:center;
+  background:rgba(0,0,0,.45);
+}
+.modal.hidden{display:none}
+.modal-content{
+  width:90%;
+  max-width:420px;
+  background:white;
+  padding:18px;
+  border-radius:12px;
+  position:relative;
+}
+.close{
+  position:absolute;top:8px;right:10px;border:none;background:none;font-size:20px;cursor:pointer
+}
+.stats{margin-top:12px}
+.stats div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #eee}
+</style>
+</head>
+
+<body>
+
+<header>Pokémon Browser</header>
+
+<main>
+  <div id="list" class="grid"></div>
+  <div class="pager">
+    <button id="prev">Sebelumnya</button>
+    <button id="next">Berikutnya</button>
+  </div>
+</main>
+
+<!-- Modal -->
+<div id="modal" class="modal hidden">
+  <div class="modal-content">
+    <button class="close" id="closeBtn">×</button>
+    <div id="detail"></div>
+  </div>
+</div>
+
+<script>
+const api = "https://pokeapi.co/api/v2";
+let offset = 0, limit = 12;
+
+const listEl = document.getElementById("list");
+const modal = document.getElementById("modal");
+const detail = document.getElementById("detail");
+
+async function loadList(){
+  listEl.innerHTML = "<p>Memuat data...</p>";
+
+  const res = await fetch(`${api}/pokemon?limit=${limit}&offset=${offset}`);
+  const data = await res.json();
+
+  const items = await Promise.all(data.results.map(p => fetch(p.url).then(r => r.json())));
+
+  renderList(items);
+}
+
+function renderList(items){
+  listEl.innerHTML = "";
+  items.forEach(p => {
+    let img = p.sprites.other["official-artwork"].front_default || p.sprites.front_default;
+
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <img src="${img}" />
+      <div><b>#${p.id} ${p.name}</b></div>
+      <div class="sub">${p.types.map(t => t.type.name).join(" • ")}</div>
+    `;
+
+    card.onclick = () => openDetail(p);
+    listEl.appendChild(card);
+  });
+}
+
+function openDetail(p){
+  modal.classList.remove("hidden");
+
+  let img = p.sprites.other["official-artwork"].front_default || p.sprites.front_default;
+
+  detail.innerHTML = `
+    <h2>#${p.id} ${p.name}</h2>
+    <img src="${img}" style="width:160px;display:block;margin:auto" />
+    <p>Tipe: <b>${p.types.map(t => t.type.name).join(" • ")}</b></p>
+
+    <div class="stats">
+      <h3>Stats</h3>
+      ${p.stats.map(s => `
+        <div>
+          <span>${s.stat.name}</span>
+          <b>${s.base_stat}</b>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+document.getElementById("closeBtn").onclick = () => modal.classList.add("hidden");
+modal.onclick = e => (e.target === modal ? modal.classList.add("hidden") : 0);
+
+document.getElementById("prev").onclick = () => {
+  offset = Math.max(0, offset - limit);
+  loadList();
+};
+document.getElementById("next").onclick = () => {
+  offset += limit;
+  loadList();
+};
+
+loadList();
+</script>
+</body>
+</html>
